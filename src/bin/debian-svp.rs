@@ -567,10 +567,20 @@ fn login(url: &url::Url) -> i32 {
     } else if is_launchpad_url(url) {
         "launchpad"
     } else {
-        "gitlab"
+        match breezyshim::gitea::probe_from_url(url) {
+            Ok(_) | Err(breezyshim::error::Error::ForgeLoginRequired) => "gitea",
+            // Not a Gitea host, or the probe could not tell: keep the GitLab login.
+            Err(_) => "gitlab",
+        }
     };
 
     match forge {
+        "gitea" => {
+            if let Err(e) = breezyshim::gitea::login(url) {
+                error!("{}", e);
+                return 1;
+            }
+        }
         "gitlab" => {
             breezyshim::gitlab::login(url).unwrap();
         }

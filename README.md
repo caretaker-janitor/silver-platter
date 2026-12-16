@@ -238,6 +238,8 @@ At the moment, the following code hosters are supported:
 * [Launchpad](https://launchpad.net/)
 * [GitLab](https://gitlab.com/) instances, such as Debian's
   [Salsa](https://salsa.debian.org) or [GNOME's GitLab](https://gitlab.gnome.org/)
+* [Gitea](https://about.gitea.com/) and [Forgejo](https://forgejo.org/) instances,
+  such as [Codeberg](https://codeberg.org/) (with Breezy 3.4 or later)
 
 ## Working with Debian packages
 
