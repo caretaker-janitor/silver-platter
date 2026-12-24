@@ -103,7 +103,10 @@ impl BranchOpenError {
         e: &BrzError,
         headers: &std::collections::HashMap<String, String>,
     ) -> Self {
-        if let Some(retry_after) = headers.get("Retry-After") {
+        if let Some((_, retry_after)) = headers
+            .iter()
+            .find(|(name, _)| name.eq_ignore_ascii_case("Retry-After"))
+        {
             match retry_after.parse::<f64>() {
                 Ok(retry_after) => {
                     return Self::RateLimited {
@@ -494,17 +497,19 @@ mod tests {
 
     #[test]
     fn test_unexpected_http_status_429_with_retry_after() {
-        match unexpected_http_status(429, &[("Retry-After", "30")]) {
-            BranchOpenError::RateLimited {
-                url,
-                description,
-                retry_after,
-            } => {
-                assert_eq!(url.as_str(), "https://example.com/repo");
-                assert_eq!(retry_after, Some(30.0));
-                assert!(description.contains("429"), "{}", description);
+        for name in ["Retry-After", "retry-after"] {
+            match unexpected_http_status(429, &[(name, "30")]) {
+                BranchOpenError::RateLimited {
+                    url,
+                    description,
+                    retry_after,
+                } => {
+                    assert_eq!(url.as_str(), "https://example.com/repo");
+                    assert_eq!(retry_after, Some(30.0), "{}", name);
+                    assert!(description.contains("429"), "{}", description);
+                }
+                e => panic!("Expected RateLimited error, got {:?}", e),
             }
-            e => panic!("Expected RateLimited error, got {:?}", e),
         }
     }
 
