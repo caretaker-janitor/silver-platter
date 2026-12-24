@@ -104,12 +104,12 @@ impl BranchOpenError {
         headers: &std::collections::HashMap<String, String>,
     ) -> Self {
         if let Some(retry_after) = headers.get("Retry-After") {
-            match retry_after.parse::<f64>() {
+            match retry_after.parse::<u64>() {
                 Ok(retry_after) => {
                     return Self::RateLimited {
                         url,
                         description: e.to_string(),
-                        retry_after: Some(retry_after),
+                        retry_after: Some(retry_after as f64),
                     };
                 }
                 Err(e) => {
@@ -513,6 +513,14 @@ mod tests {
         match unexpected_http_status(429, &[]) {
             BranchOpenError::RateLimited { retry_after, .. } => assert_eq!(retry_after, None),
             e => panic!("Expected RateLimited error, got {:?}", e),
+        }
+        for value in ["inf", "NaN", "-5", "1.5"] {
+            match unexpected_http_status(429, &[("Retry-After", value)]) {
+                BranchOpenError::RateLimited { retry_after, .. } => {
+                    assert_eq!(retry_after, None, "{}", value)
+                }
+                e => panic!("Expected RateLimited error, got {:?}", e),
+            }
         }
     }
 
