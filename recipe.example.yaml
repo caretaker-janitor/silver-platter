@@ -11,10 +11,10 @@ command: example --flag
 #     request if there are not enough permissions
 # (optional, defaults to attempt-push)
 mode: propose
+labels:
+  - some-label
 merge-request:
   commit-message: Make a change
-  labels:
-    - some-label
   description:
     This field contains the body of the merge request, and supports
     jinja2 templating.

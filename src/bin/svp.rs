@@ -368,6 +368,7 @@ fn run(args: &RunArgs) -> i32 {
     let labels_ref = args
         .label
         .as_ref()
+        .or_else(|| recipe.as_ref().and_then(|recipe| recipe.labels.as_ref()))
         .map(|labels| labels.iter().map(|s| s.as_str()).collect::<Vec<_>>());
 
     for target in targets {

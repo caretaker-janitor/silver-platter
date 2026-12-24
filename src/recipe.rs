@@ -342,6 +342,13 @@ merge-request:
     }
 
     #[test]
+    fn test_example() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("recipe.example.yaml");
+        let recipe = Recipe::from_path(&path).unwrap();
+        assert_eq!(recipe.labels, Some(vec!["some-label".to_string()]));
+    }
+
+    #[test]
     fn test_builder_with_optional_fields() {
         let recipe = RecipeBuilder::new()
             .name("test".to_string())
