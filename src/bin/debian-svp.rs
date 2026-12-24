@@ -355,7 +355,7 @@ fn run(args: &RunArgs) -> i32 {
     let mut refresh = args.refresh;
 
     if let Some(ref recipe) = recipe {
-        if recipe.resume.is_some() {
+        if !recipe.resume.unwrap_or(false) {
             refresh = true;
         }
     }
